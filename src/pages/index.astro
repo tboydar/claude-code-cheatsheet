@@ -1,0 +1,674 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const tips = [
+  {
+    emoji: '🔄',
+    title: '一個 Issue 一個 Commit',
+    desc: '改完一個 issue 就 commit + /clear，避免 context 過長導致品質下降。',
+  },
+  {
+    emoji: '🧹',
+    title: '定期 /compact',
+    desc: '對話太長時用 /compact 壓縮上下文，保留重點、釋放 token 空間。',
+  },
+  {
+    emoji: '📋',
+    title: '善用 CLAUDE.md',
+    desc: '把專案慣例寫進 CLAUDE.md，Claude 每次啟動都會讀取，省去重複說明。',
+  },
+  {
+    emoji: '🎯',
+    title: '明確指令 > 模糊描述',
+    desc: '「把 getUserName 改成 snake_case」比「幫我整理一下程式碼」有效十倍。',
+  },
+  {
+    emoji: '🔍',
+    title: '先讀再改',
+    desc: 'Claude 看過檔案才能精準修改。沒讀過就改容易產生幻覺程式碼。',
+  },
+  {
+    emoji: '💰',
+    title: '中文省著用',
+    desc: '中文 token 消耗是英文的 2-3 倍。指令用英文、說明用中文，節省開銷。',
+  },
+  {
+    emoji: '🚫',
+    title: '不要一次丟太多需求',
+    desc: '拆成小步驟逐一完成，每步驗證結果，比一口氣丟 10 件事效果好。',
+  },
+  {
+    emoji: '⚡',
+    title: '善用 Plan Mode',
+    desc: '複雜功能先用 plan mode 規劃架構，確認方向再動手寫，避免大規模重做。',
+  },
+];
+
+const donts = [
+  {
+    bad: '一次丟 5 個 feature 需求',
+    good: '一次一個 feature，完成再下一個',
+  },
+  {
+    bad: '用中文寫超長 prompt',
+    good: '指令簡短明確，善用英文關鍵字',
+  },
+  {
+    bad: '不 commit 就繼續改下一個功能',
+    good: '改完就 commit + /clear 保持乾淨',
+  },
+  {
+    bad: '沒讀檔案就要求大幅修改',
+    good: '先讓 Claude 讀取相關檔案再修改',
+  },
+  {
+    bad: '忽略 CLAUDE.md 不寫專案規範',
+    good: '把 coding style、框架偏好寫進 CLAUDE.md',
+  },
+  {
+    bad: '對話超長還不 compact',
+    good: '感覺變鈍就 /compact 或 /clear',
+  },
+];
+
+const commands = [
+  { cmd: '/compact', desc: '壓縮對話上下文，保留摘要釋放 token', category: '對話管理' },
+  { cmd: '/clear', desc: '清除整個對話，從頭開始', category: '對話管理' },
+  { cmd: '/help', desc: '顯示所有可用指令', category: '對話管理' },
+  { cmd: '/init', desc: '自動生成 CLAUDE.md 專案設定檔', category: '專案設定' },
+  { cmd: '/model', desc: '切換使用的模型', category: '專案設定' },
+  { cmd: '/cost', desc: '顯示本次 session 的 token 用量與費用', category: '費用監控' },
+  { cmd: '/config', desc: '開啟設定選單', category: '專案設定' },
+  { cmd: '/bug', desc: '回報 Bug 給 Anthropic 團隊', category: '其他' },
+  { cmd: '/permissions', desc: '管理工具權限（檔案讀寫、指令執行等）', category: '專案設定' },
+  { cmd: '/mcp', desc: '管理 MCP Server 連線', category: '專案設定' },
+];
+
+const categories = [...new Set(commands.map(c => c.category))];
+---
+
+<Layout title="Claude Code 速查表">
+  <div class="page">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">&gt;_</span>
+          <div>
+            <h1>Claude Code 速查表</h1>
+            <p class="subtitle">最佳實踐、常用指令、避坑指南 — 一頁搞定</p>
+          </div>
+        </div>
+        <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noopener" class="doc-link">
+          官方文件 ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Tips Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2>💡 最佳實踐</h2>
+          <p class="section-desc">養成這些習慣，讓 Claude Code 發揮最大效率</p>
+        </div>
+        <div class="tips-grid">
+          {tips.map((tip) => (
+            <div class="tip-card">
+              <span class="tip-emoji">{tip.emoji}</span>
+              <h3>{tip.title}</h3>
+              <p>{tip.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Comparison Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2>⚖️ 這樣做會踩坑 vs 這樣做更高效</h2>
+          <p class="section-desc">常見錯誤用法對比，避開地雷提升效率</p>
+        </div>
+        <div class="comparison-table">
+          <div class="comparison-header">
+            <div class="col-bad">❌ 踩坑做法</div>
+            <div class="col-good">✅ 高效做法</div>
+          </div>
+          {donts.map((item) => (
+            <div class="comparison-row">
+              <div class="col-bad">
+                <span class="badge badge-bad">避免</span>
+                {item.bad}
+              </div>
+              <div class="col-good">
+                <span class="badge badge-good">推薦</span>
+                {item.good}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- Commands Section -->
+      <section class="section">
+        <div class="section-header">
+          <h2>⌨️ 指令速查表</h2>
+          <p class="section-desc">常用 Slash Commands 一覽</p>
+        </div>
+        {categories.map((cat) => (
+          <div class="command-group">
+            <h3 class="command-cat">{cat}</h3>
+            <div class="command-list">
+              {commands
+                .filter((c) => c.category === cat)
+                .map((c) => (
+                  <div class="command-row">
+                    <code class="command-name">{c.cmd}</code>
+                    <span class="command-desc">{c.desc}</span>
+                  </div>
+                ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <!-- Token Cost Section -->
+      <section class="section">
+        <div class="cost-banner">
+          <div class="cost-icon">💸</div>
+          <div class="cost-content">
+            <h3>Token 費用小知識</h3>
+            <div class="cost-details">
+              <div class="cost-item">
+                <div class="cost-label">中文 vs 英文 Token 消耗</div>
+                <p>中文字元平均需要 <strong>2-3 個 token</strong>，而英文單字約 <strong>1 個 token</strong>。同樣語意的 prompt，中文版本可能多花 2 倍以上的費用。</p>
+              </div>
+              <div class="cost-item">
+                <div class="cost-label">省錢小技巧</div>
+                <ul>
+                  <li>指令和程式碼相關描述用<strong>英文</strong></li>
+                  <li>只在最終輸出需要中文時才使用中文</li>
+                  <li>用 <code>/cost</code> 隨時監控用量</li>
+                  <li>善用 <code>/compact</code> 避免重複 token 消耗</li>
+                </ul>
+              </div>
+              <div class="cost-example">
+                <div class="cost-compare">
+                  <div class="cost-en">
+                    <div class="cost-tag">English</div>
+                    <code>"Fix the login bug"</code>
+                    <span class="token-count">~5 tokens</span>
+                  </div>
+                  <div class="cost-arrow">→</div>
+                  <div class="cost-zh">
+                    <div class="cost-tag">中文</div>
+                    <code>"修復登入的錯誤"</code>
+                    <span class="token-count">~14 tokens</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>
+        Built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+        · Deployed on <a href="https://zeabur.com" target="_blank" rel="noopener">Zeabur</a>
+        · Source inspired by <a href="https://docs.anthropic.com/en/docs/claude-code" target="_blank" rel="noopener">Claude Code Docs</a>
+      </p>
+    </footer>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    background: var(--indigo);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .doc-link {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--indigo);
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--indigo-mid);
+    background: var(--indigo-light);
+    transition: all 0.15s;
+  }
+
+  .doc-link:hover {
+    background: var(--indigo);
+    color: white;
+    border-color: var(--indigo);
+  }
+
+  /* Main */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+    width: 100%;
+    flex: 1;
+  }
+
+  .section {
+    margin-bottom: 48px;
+  }
+
+  .section-header {
+    margin-bottom: 20px;
+  }
+
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+
+  .section-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* Tips Grid */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+
+  .tip-card:hover {
+    border-color: var(--indigo-mid);
+    box-shadow: var(--shadow);
+  }
+
+  .tip-emoji {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .tip-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .tip-card p {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+  }
+
+  /* Comparison Table */
+  .comparison-table {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .comparison-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .comparison-header .col-bad {
+    background: var(--red-light);
+    color: var(--red);
+    padding: 12px 20px;
+    border-right: 1px solid var(--border);
+  }
+
+  .comparison-header .col-good {
+    background: var(--green-light);
+    color: var(--green);
+    padding: 12px 20px;
+  }
+
+  .comparison-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border-light);
+    font-size: 14px;
+  }
+
+  .comparison-row .col-bad {
+    padding: 14px 20px;
+    border-right: 1px solid var(--border-light);
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .comparison-row .col-good {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-bad {
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+  }
+
+  .badge-good {
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+
+  /* Commands */
+  .command-group {
+    margin-bottom: 16px;
+  }
+
+  .command-cat {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  .command-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .command-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  .command-row + .command-row {
+    border-top: 1px solid var(--border-light);
+  }
+
+  .command-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--indigo-dark);
+    background: var(--indigo-light);
+    padding: 3px 10px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+    border: 1px solid var(--indigo-mid);
+  }
+
+  .command-desc {
+    color: var(--text-secondary);
+  }
+
+  /* Cost Banner */
+  .cost-banner {
+    background: var(--surface);
+    border: 1px solid var(--amber-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    display: flex;
+    gap: 20px;
+  }
+
+  .cost-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .cost-content {
+    flex: 1;
+  }
+
+  .cost-content h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .cost-details {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .cost-item {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+
+  .cost-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .cost-item ul {
+    padding-left: 18px;
+    margin-top: 4px;
+  }
+
+  .cost-item li {
+    margin-bottom: 2px;
+  }
+
+  .cost-item code {
+    font-size: 12.5px;
+    background: var(--indigo-light);
+    color: var(--indigo-dark);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .cost-item strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .cost-example {
+    margin-top: 4px;
+  }
+
+  .cost-compare {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .cost-en,
+  .cost-zh {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .cost-tag {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-tertiary);
+  }
+
+  .cost-en code,
+  .cost-zh code {
+    font-size: 13px;
+    color: var(--text);
+    background: none;
+    padding: 0;
+  }
+
+  .token-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--indigo);
+  }
+
+  .cost-arrow {
+    font-size: 18px;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-tertiary);
+  }
+
+  .footer a {
+    color: var(--indigo);
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    text-decoration: underline;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .header-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tips-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .comparison-header,
+    .comparison-row {
+      grid-template-columns: 1fr;
+    }
+
+    .comparison-header .col-bad {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-row .col-bad {
+      border-right: none;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 8px;
+    }
+
+    .comparison-row .col-good {
+      padding-top: 8px;
+    }
+
+    .cost-banner {
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cost-compare {
+      flex-direction: column;
+    }
+
+    .cost-arrow {
+      transform: rotate(90deg);
+    }
+  }
+</style>

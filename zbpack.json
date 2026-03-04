@@ -1,0 +1,5 @@
+{
+  "static": true,
+  "output_dir": "dist",
+  "build_command": "bun run build"
+}
